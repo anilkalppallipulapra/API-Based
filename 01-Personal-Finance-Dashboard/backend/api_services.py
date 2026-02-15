@@ -59,7 +59,7 @@ class StockService(APIService):
                     'apikey': Config.ALPHA_VANTAGE_API_KEY
                 }
                 
-                response = requests.get(url, params=params, timeout=10)
+                response = requests.get(url, params=params, timeout=30)
                 response.raise_for_status()
                 
                 data = response.json()
@@ -110,7 +110,7 @@ class CurrencyService(APIService):
             try:
                 url = f"{Config.EXCHANGE_RATE_BASE_URL}/{Config.EXCHANGE_RATE_API_KEY}/pair/{from_currency}/{to_currency}"
                 
-                response = requests.get(url, timeout=10)
+                response = requests.get(url, timeout=30)
                 response.raise_for_status()
                 
                 data = response.json()
@@ -176,7 +176,7 @@ class NewsService(APIService):
                     'apiKey': Config.NEWS_API_KEY
                 }
                 
-                response = requests.get(url, params=params, timeout=10)
+                response = requests.get(url, params=params, timeout=30)
                 response.raise_for_status()
                 
                 data = response.json()
@@ -222,7 +222,7 @@ class NewsService(APIService):
                     'apiKey': Config.NEWS_API_KEY
                 }
                 
-                response = requests.get(url, params=params, timeout=10)
+                response = requests.get(url, params=params, timeout=30)
                 response.raise_for_status()
                 
                 data = response.json()

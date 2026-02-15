@@ -31,7 +31,7 @@ class Config:
     DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
     
     # CORS Settings
-    CORS_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173']
+    CORS_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000', 'http://127.0.0.1:3000', 'http://[::]:3000']
     
     # Cache Settings (in seconds)
     STOCK_CACHE_DURATION = 60  # 1 minute

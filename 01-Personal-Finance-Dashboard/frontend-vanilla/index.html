@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo">
+                        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                            <polyline points="17 6 23 6 23 12"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="header-title">Personal Finance Dashboard</h1>
+                        <p class="header-subtitle">Track your investments and stay updated</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="status-indicator">
+                        <span class="status-dot"></span>
+                        <span>Live Data</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Backend Connection Error -->
+    <div id="connection-error" class="connection-error hidden">
+        <div class="container">
+            <div class="error-card">
+                <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <div>
+                    <h3 class="error-title">Backend Connection Error</h3>
+                    <p class="error-message">Unable to connect to backend server. Please ensure the Flask server is running on port 5000.</p>
+                    <button id="retry-connection" class="btn btn-danger">Retry Connection</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+        <div class="container">
+            <div class="grid">
+                <!-- Left Column: Watchlist and Currency -->
+                <div class="col-main">
+                    <!-- Stock Watchlist -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Stock Watchlist</h2>
+                            <button id="refresh-watchlist" class="btn btn-secondary btn-sm">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 4 23 10 17 10"></polyline>
+                                    <polyline points="1 20 1 14 7 14"></polyline>
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                </svg>
+                                Refresh
+                            </button>
+                        </div>
+
+                        <!-- Add Stock Form -->
+                        <form id="add-stock-form" class="form-inline">
+                            <input 
+                                type="text" 
+                                id="stock-symbol" 
+                                class="input" 
+                                placeholder="Enter stock symbol (e.g., AAPL)"
+                                autocomplete="off"
+                            >
+                            <button type="submit" class="btn btn-primary" id="add-stock-btn">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                Add
+                            </button>
+                        </form>
+
+                        <!-- Error Message -->
+                        <div id="watchlist-error" class="alert alert-error hidden"></div>
+
+                        <!-- Loading State -->
+                        <div id="watchlist-loading" class="loading-state">
+                            <div class="spinner"></div>
+                            <p>Loading watchlist...</p>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="watchlist-empty" class="empty-state hidden">
+                            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                <polyline points="17 6 23 6 23 12"></polyline>
+                            </svg>
+                            <p>Your watchlist is empty</p>
+                            <p class="text-sm">Add stocks to track their prices</p>
+                        </div>
+
+                        <!-- Watchlist Table -->
+                        <div id="watchlist-table" class="table-container hidden">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th class="text-right">Price</th>
+                                        <th class="text-right">Change</th>
+                                        <th class="text-right">Change %</th>
+                                        <th class="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="watchlist-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Currency Converter -->
+                    <div class="card">
+                        <h2 class="card-title">Currency Converter</h2>
+
+                        <div class="form-group">
+                            <label class="label">Amount</label>
+                            <input 
+                                type="number" 
+                                id="currency-amount" 
+                                class="input" 
+                                value="100"
+                                step="0.01"
+                                min="0"
+                            >
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="label">From</label>
+                                <select id="currency-from" class="select"></select>
+                            </div>
+                            <div class="form-group">
+                                <label class="label">To</label>
+                                <select id="currency-to" class="select"></select>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button id="convert-btn" class="btn btn-primary btn-full">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 4 23 10 17 10"></polyline>
+                                    <polyline points="1 20 1 14 7 14"></polyline>
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                </svg>
+                                Convert
+                            </button>
+                            <button id="swap-currencies-btn" class="btn btn-secondary">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="17" y1="10" x2="3" y2="10"></line>
+                                    <polyline points="8 6 3 10 8 14"></polyline>
+                                    <line x1="7" y1="20" x2="21" y2="20"></line>
+                                    <polyline points="16 16 21 20 16 24"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Currency Error -->
+                        <div id="currency-error" class="alert alert-error hidden"></div>
+
+                        <!-- Currency Result -->
+                        <div id="currency-result" class="result-card hidden">
+                            <p class="result-label">Converted Amount</p>
+                            <p class="result-value" id="converted-amount"></p>
+                            <div class="result-details">
+                                <p id="exchange-rate"></p>
+                                <p class="text-xs" id="last-update"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: News Feed -->
+                <div class="col-sidebar">
+                    <div class="card card-sticky">
+                        <div class="card-header">
+                            <div class="card-header-left">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path>
+                                </svg>
+                                <h2 class="card-title">Financial News</h2>
+                            </div>
+                            <button id="refresh-news" class="btn-icon">
+                                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 4 23 10 17 10"></polyline>
+                                    <polyline points="1 20 1 14 7 14"></polyline>
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- News Loading -->
+                        <div id="news-loading" class="loading-state">
+                            <div class="spinner"></div>
+                            <p>Loading news...</p>
+                        </div>
+
+                        <!-- News Error -->
+                        <div id="news-error" class="alert alert-error hidden"></div>
+
+                        <!-- News List -->
+                        <div id="news-list" class="news-list hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-text">Personal Finance Dashboard - Project #1 of API-Based Collection</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/watchlist.js"></script>
+    <script src="js/currency.js"></script>
+    <script src="js/news.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
